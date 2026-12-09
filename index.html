@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#28405f">
+  <meta name="description" content="Organize group project tasks, assignments, and progress in one simple tracker.">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon-192.png">
+  <link rel="stylesheet" href="style.css">
+  <script src="supabase-config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <title>Group Project Contribution Tracker</title>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./"><span class="brand-icon">GP</span><span>Group Project<br><b>Contribution Tracker</b></span></a>
+    <div class="top-actions"><span id="sync-state" class="save-state"><i></i> Sign in to sync</span><button id="sign-out-button" class="button button-light" type="button" hidden>Sign out</button><button id="install-button" class="button button-light" type="button">Install app</button><button id="theme-button" class="icon-button" type="button" aria-label="Toggle dark theme" title="Toggle dark theme">☾</button></div>
+  </header>
+  <main class="shell">
+    <section id="auth-panel" class="auth-card"><div class="auth-intro"><p class="eyebrow">YOUR TEAM WORKSPACE</p><h1>Sign in to your project</h1><p class="muted">Create an account once to keep your project saved online and open it on another device.</p></div><form id="auth-form"><label for="auth-email">Email address</label><input id="auth-email" type="email" autocomplete="email" placeholder="you@example.com" required><label for="auth-password">Password</label><input id="auth-password" type="password" autocomplete="current-password" minlength="6" placeholder="At least 6 characters" required><div class="auth-actions"><button id="sign-in-button" class="button button-dark" type="button">Sign in</button><button id="sign-up-button" class="button button-accent" type="button">Create account</button></div><p id="auth-message" class="auth-message" role="status" aria-live="polite">Sign in to open your project data.</p></form><p id="database-notice" class="database-notice" hidden></p></section>
+    <div id="workspace" hidden>
+    <section class="welcome-row"><div><p class="eyebrow">TEAM WORKSPACE</p><h1 id="project-heading">Our project, moving forward.</h1><p class="muted">See who is doing what and what still needs attention.</p></div><button id="edit-project-button" class="button button-outline" type="button">Edit project</button></section>
+    <section class="summary-grid" aria-label="Task summary">
+      <article class="summary-card summary-all"><div class="summary-top"><span>Total tasks</span><span class="summary-mark">▦</span></div><strong id="total-count">0</strong><small>Across this project</small></article>
+      <article class="summary-card summary-progress"><div class="summary-top"><span>In progress</span><span class="summary-mark">◷</span></div><strong id="progress-count">0</strong><small>Currently being worked on</small></article>
+      <article class="summary-card summary-done"><div class="summary-top"><span>Completed</span><span class="summary-mark">✓</span></div><strong id="done-count">0</strong><small>Tasks finished by the team</small></article>
+      <article class="summary-card summary-pending"><div class="summary-top"><span>To do</span><span class="summary-mark">○</span></div><strong id="todo-count">0</strong><small>Still waiting to be started</small></article>
+    </section>
+    <section class="workspace-grid">
+      <aside class="side-column">
+        <section class="panel project-panel"><div class="panel-heading"><div><p class="eyebrow">PROJECT</p><h2 id="project-name">Group Project</h2></div><span class="project-badge">ACTIVE</span></div><p id="project-description" class="muted">A shared space to plan tasks and recognize everyone’s contribution.</p><div class="progress-label"><span>Overall progress</span><b id="progress-percent">0%</b></div><div class="progress-track"><span id="progress-bar"></span></div></section>
+        <section class="panel members-panel"><div class="panel-heading"><div><p class="eyebrow">THE TEAM</p><h2>Team members</h2></div><span id="member-count" class="count-badge">0</span></div><ul id="member-list" class="member-list"></ul><form id="member-form" class="inline-form"><label class="visually-hidden" for="member-name">Member name</label><input id="member-name" type="text" maxlength="50" placeholder="Add a member" required><button class="button button-dark" type="submit" aria-label="Add team member">+</button></form><p class="helper">Remove members after reassigning their open tasks.</p></section>
+        <section class="panel contribution-panel"><div class="panel-heading"><div><p class="eyebrow">TEAM EFFORT</p><h2>Contribution summary</h2></div></div><div id="contribution-list" class="contribution-list"></div></section>
+        <section class="panel activity-panel"><div class="panel-heading"><div><p class="eyebrow">PROJECT LOG</p><h2>Recent activity</h2></div></div><div id="activity-list" class="activity-list"></div><p class="helper">Recent changes are saved with this project.</p></section>
+        <section class="panel backup-panel"><p class="eyebrow">YOUR PROJECT DATA</p><h2>Keep a backup</h2><p class="muted">Download a copy or restore one on this device.</p><div class="backup-actions"><button id="export-button" class="button button-outline" type="button">Export backup</button><button id="import-button" class="button button-outline" type="button">Import backup</button><input id="import-file" type="file" accept="application/json,.json" hidden></div></section>
+      </aside>
+      <section class="panel tasks-panel"><div class="tasks-heading"><div><p class="eyebrow">CONTRIBUTIONS</p><h2>Project tasks</h2><p class="muted">Assign work, update progress, and keep the team on track.</p></div><button id="add-task-button" class="button button-accent" type="button">＋ Add task</button></div>
+        <div class="toolbar"><label class="search-box"><span aria-hidden="true">⌕</span><input id="search-input" type="search" placeholder="Search tasks or notes"></label><label class="filter-label"><span class="visually-hidden">Filter by status</span><select id="status-filter"><option value="all">All statuses</option><option value="todo">To do</option><option value="in-progress">In progress</option><option value="done">Completed</option></select></label><label class="filter-label"><span class="visually-hidden">Filter by team member</span><select id="member-filter"><option value="all">All members</option></select></label></div>
+        <div id="due-alert" class="due-alert" hidden></div>
+        <div id="task-list" class="task-list"></div><div id="empty-state" class="empty-state"><div class="empty-icon">✦</div><h3>No tasks yet</h3><p>Add the first task to give your team a clear next step.</p><button id="empty-add-button" class="button button-accent" type="button">Add your first task</button></div><p id="task-count-label" class="task-count-label"></p>
+      </section>
+    </section>
+    <footer><span>Group Project Contribution Tracker</span><span>Project data syncs to your account when online. Export a backup anytime.</span></footer>
+    </div>
+  </main>
+  <dialog id="task-dialog" class="dialog"><form id="task-form" method="dialog"><div class="dialog-heading"><div><p class="eyebrow">TASK DETAILS</p><h2 id="task-dialog-title">Add a task</h2></div><button id="close-task-dialog" class="icon-button" type="button" aria-label="Close">×</button></div><label for="task-title">Task name</label><input id="task-title" type="text" maxlength="90" placeholder="For example: Prepare the project slides" required><div class="form-row"><div><label for="task-assignee">Assigned to</label><select id="task-assignee"><option value="">Unassigned</option></select></div><div><label for="task-due">Due date</label><input id="task-due" type="date"></div></div><div class="form-row"><div><label for="task-status">Status</label><select id="task-status"><option value="todo">To do</option><option value="in-progress">In progress</option><option value="done">Completed</option></select></div><div><label for="task-priority">Priority</label><select id="task-priority"><option value="normal">Normal</option><option value="high">High</option><option value="low">Low</option></select></div></div><label for="task-notes">Notes <span class="optional">Optional</span></label><textarea id="task-notes" rows="3" maxlength="400" placeholder="Add helpful details for the team"></textarea><p id="task-form-error" class="form-error" hidden></p><div class="dialog-actions"><button id="cancel-task" class="button button-outline" type="button">Cancel</button><button class="button button-dark" type="submit">Save task</button></div></form></dialog>
+  <dialog id="project-dialog" class="dialog"><form id="project-form" method="dialog"><div class="dialog-heading"><div><p class="eyebrow">PROJECT SETTINGS</p><h2>Edit project</h2></div><button id="close-project-dialog" class="icon-button" type="button" aria-label="Close">×</button></div><label for="project-title-input">Project name</label><input id="project-title-input" type="text" maxlength="70" required><label for="project-description-input">Description</label><textarea id="project-description-input" rows="3" maxlength="240"></textarea><div class="dialog-actions"><button id="cancel-project" class="button button-outline" type="button">Cancel</button><button class="button button-dark" type="submit">Save changes</button></div></form></dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
